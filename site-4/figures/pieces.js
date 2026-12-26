@@ -12,6 +12,7 @@ const wanted = () => (many?.getAttribute('aria-pressed') === 'false' ? 0 : 1);
 
 export default function pieces(p) {
   const { memo } = p;
+  const side = p.box.parentElement;
   memo.k ??= calm.matches ? 1 : 0;
   let hold = memo.seen ? 0 : 0.7;
   const size = () => {
@@ -54,7 +55,10 @@ export default function pieces(p) {
       g.globalCompositeOperation = 'source-over';
     },
     before(dt) {
-      if (!memo.seen) return;
+      if (!memo.seen) {
+        if (side.dataset.state === 'wait') return; // not in front of you yet
+        memo.seen = true;
+      }
       if (hold > 0) { hold -= dt; return; }
       const goal = wanted();
       if (memo.k === goal) return;
@@ -67,7 +71,6 @@ export default function pieces(p) {
   });
   const resize = s.resize;
   s.resize = () => { resize(); cut(); };
-  s.enter = () => { memo.seen = true; };
   document.querySelectorAll('[data-cut]').forEach((b) => b.addEventListener('click', () => { memo.seen = true; hold = 0; if (calm.matches) { p.run('frame', 0, 0); } }, { signal: p.signal }));
   cut();
   return s;

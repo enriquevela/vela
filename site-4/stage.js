@@ -61,7 +61,7 @@ class Picture {
         this.signal = this.off.signal;
         const it = make(this);
         it.frame(0, 0);
-        if (blank(this.box)) throw new Error('it drew nothing');
+        if (!it.empty?.() && blank(this.box)) throw new Error('it drew nothing');
         this.it = it;
         this.size = sizeOf(this.box);
         this.since = performance.now();
@@ -199,7 +199,7 @@ function loop(now) {
     else p.run('frame', dt, wind);
     if (p.it && now > p.check) {
       p.check = now + 20000;
-      if (blank(p.box)) p.fail(new Error('it went blank'));
+      if (!p.it.empty?.() && blank(p.box)) p.fail(new Error('it went blank'));
     }
   }
   if (any && !calm.matches && !document.hidden) { asked = performance.now(); raf = requestAnimationFrame(loop); }
@@ -271,8 +271,8 @@ addEventListener('pagehide', () => pictures.forEach((p) => p.stop()));
 addEventListener('pageshow', (e) => { if (e.persisted) back(); });
 calm.addEventListener?.('change', back);
 
-// A plain 2D canvas that fills its box.
-export function board(p) {
+// A plain 2D canvas that fills its box. `more()`: how much further than its box it goes on the left, for a light that reaches beyond it.
+export function board(p, more = () => 0) {
   const el = document.createElement('canvas');
   el.setAttribute('aria-hidden', 'true');
   const g = el.getContext('2d');
@@ -284,7 +284,10 @@ export function board(p) {
     g,
     fit() {
       b.scale = pixels();
-      b.w = p.box.clientWidth || 1;
+      b.more = more();
+      if (b.more) Object.assign(el.style, { left: `${-b.more}px`, width: `calc(100% + ${b.more}px)`, pointerEvents: 'none' });
+      else el.removeAttribute('style');
+      b.w = (p.box.clientWidth || 1) + b.more;
       b.h = p.box.clientHeight || 1;
       el.width = Math.round(b.w * b.scale);
       el.height = Math.round(b.h * b.scale);

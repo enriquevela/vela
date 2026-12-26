@@ -21,6 +21,8 @@ const PICTURES = {
   sky: (n) => import(`./figures/sky.js${again(n)}`),
 };
 for (const box of $$('[data-figure]')) guard(box.dataset.figure, () => picture(box, PICTURES[box.dataset.figure]));
+// Once the page is up, the rest of the files come in advance: whoever jumps to the end finds its picture already alive.
+addEventListener('load', () => setTimeout(() => Object.values(PICTURES).forEach((get) => get(0).catch(() => {})), 1500));
 
 // The first sail goes up as soon as it is ready, or after a moment with its still picture.
 guard('hoist', () => {
@@ -88,15 +90,32 @@ guard('loan', () => {
   show();
 });
 
-// The two candles that are closed grow when you get to them. They are drawn from the start: if this fails, they are simply there.
-guard('chart', () => {
+// What is told in time waits until you are in front of it: the whole of it on the screen, and either in the middle or the page at rest.
+// If you go away and come back, it is told again. Without this, or without movement, everything is simply there as it ends.
+guard('told', () => {
   if (calm.matches) return;
-  const see = new IntersectionObserver((es) => {
-    if (!es.some((e) => e.isIntersecting)) return;
-    see.disconnect();
-    es[0].target.classList.add('play');
-  });
-  see.observe($('[data-chart]'));
+  const all = $$('[data-told]');
+  let moved = 0;
+  let later = 0;
+  const wait = (box) => { box.dataset.state = 'wait'; };
+  const go = (box) => { box.dataset.state = 'go'; box.dataset.since = performance.now(); };
+  const look = () => {
+    const vh = innerHeight;
+    const still = performance.now() - moved > 380;
+    for (const box of all) {
+      const r = box.getBoundingClientRect();
+      const off = (r.top + r.bottom) / 2 / vh - 0.5;
+      if (box.dataset.state === 'wait') {
+        const whole = r.top > vh * -0.03 && r.bottom < vh * 1.03;
+        if ((whole && (still || Math.abs(off) < 0.12)) || (r.height > vh * 0.9 && Math.abs(off) < 0.12)) go(box);
+      } else if (box.dataset.told !== 'once' && (r.bottom < 0 || r.top > vh)) wait(box);
+    }
+  };
+  all.forEach(wait);
+  addEventListener('scroll', () => { moved = performance.now(); clearTimeout(later); later = setTimeout(() => guard('told', look), 400); guard('told', look); }, { passive: true });
+  addEventListener('resize', look);
+  addEventListener('load', look);
+  setTimeout(look, 600);
 });
 
 // Night falls while you read the projects, and the browser's own bar goes with it.
@@ -114,7 +133,7 @@ guard('light', () => {
     const b = to.getBoundingClientRect().top - vh * 0.35;
     const k = Math.round(clamp(-a / (b - a)) * 60) / 60;
     if (k !== shown) dusk.style.opacity = shown = k;
-    const top = blocks.find((x) => x.getBoundingClientRect().bottom > 1);
+    const top = blocks.filter((x) => { const r = x.getBoundingClientRect(); return r.top <= 1 && r.bottom > 1; }).pop(); // the club is a block inside another
     const tint = top === projects && k > 0.5 ? getComputedStyle(dusk).backgroundColor : top && getComputedStyle(top).backgroundColor;
     if (tint && bar.content !== tint) bar.content = tint;
   };

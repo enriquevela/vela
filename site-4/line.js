@@ -1,6 +1,6 @@
 // The line on the right: a mast with one stretch for every section and a small sail that says where you are.
 // Mouse: point at a stretch to read its name, press to go. Keyboard: one Tab stop, arrows to choose, Enter to go.
-// Touch: it only tells; press the edge of the screen (or "Index") and it opens as a list.
+// Touch: it only shows where you are; press the edge of the screen (or "Index") and it opens as a list.
 
 import { calm, clamp, guard, pace, pixels } from './stage.js';
 import { owed, growth } from './loan.js';
@@ -18,16 +18,11 @@ export function line(nav, { jump } = {}) {
   const c = document.createElement('canvas');
   c.setAttribute('aria-hidden', 'true');
   nav.prepend(c);
-  const tell = document.createElement('p');
-  tell.className = 'tell';
-  tell.setAttribute('aria-hidden', 'true');
-  nav.append(tell);
   const g = c.getContext('2d');
   let W = 0; let H = 0; let s = 1;
   let hot = -1;
   let here = 0;
   let lean = 0;
-  let sent = -1e4;
   let raf = 0;
   let last = 0;
 
@@ -88,7 +83,6 @@ export function line(nav, { jump } = {}) {
     if (i !== here || !x.a.hasAttribute('aria-current')) {
       links.forEach((a) => a.removeAttribute('aria-current'));
       x.a.setAttribute('aria-current', 'true');
-      tell.textContent = x.a.textContent;
       here = i;
     }
     const now = performance.now();
@@ -102,7 +96,6 @@ export function line(nav, { jump } = {}) {
     const box = c.getBoundingClientRect();
     const mast = W - 1.5;
     const small = touch();
-    if (small) tell.style.top = `${clamp(m, 20, H - 20)}px`;
     const w = small ? 10 : 17;
     const h = small ? 14 : 23;
     for (const q of grounds) {
@@ -113,6 +106,7 @@ export function line(nav, { jump } = {}) {
       g.beginPath();
       g.rect(0, a, W, b - a);
       g.clip();
+      g.clearRect(0, a, W, b - a); // a block inside another (the club) has its own ink
       const ink = q.light ? '11, 20, 28' : '255, 255, 255';
       stops.forEach((z, k) => {
         const thick = k === hot ? 6 : small ? 2 : 2.5;
@@ -148,7 +142,7 @@ export function line(nav, { jump } = {}) {
     if (a) {
       a.classList.add('hot');
       const mid = c.getBoundingClientRect().top + (stops[i].a0 + stops[i].a1) / 2 + window.scrollY;
-      a.classList.toggle('on-light', !!grounds.find((q) => mid >= q.top && mid < q.bottom)?.light);
+      a.classList.toggle('on-light', !!grounds.filter((q) => mid >= q.top && mid < q.bottom).pop()?.light);
     }
     ask();
   };
@@ -158,7 +152,6 @@ export function line(nav, { jump } = {}) {
     e?.preventDefault();
     close();
     const top = i ? landing(el) : 0;
-    sent = performance.now();
     if (!jump || jump(i) === false) window.scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' });
     guard('address', () => history.replaceState(null, '', i ? `#${el.id}` : window.location.pathname + window.location.search));
   }
@@ -191,7 +184,6 @@ export function line(nav, { jump } = {}) {
   let before = null;
   function open() {
     before = document.activeElement;
-    nav.classList.remove('telling');
     nav.classList.add('open');
     opener.setAttribute('aria-expanded', 'true');
     links[here].focus({ preventScroll: true });
@@ -210,17 +202,7 @@ export function line(nav, { jump } = {}) {
   opener.addEventListener('click', () => (nav.classList.contains('open') ? close() : open()));
   document.querySelectorAll('[data-index]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); open(); }));
 
-  // While the page flies past under a finger, it says what is going by.
-  let quiet = 0;
-  addEventListener('scroll', () => {
-    ask();
-    if (performance.now() - sent < 160) sent = performance.now(); // still on the way there
-    else if (pace.now > 1.6 && touch() && !nav.classList.contains('open')) {
-      nav.classList.add('telling');
-      clearTimeout(quiet);
-      quiet = setTimeout(() => nav.classList.remove('telling'), 750);
-    }
-  }, { passive: true });
+  addEventListener('scroll', ask, { passive: true });
 
   let rt = 0;
   const again = () => { clearTimeout(rt); rt = setTimeout(() => guard('line', measure), 90); };

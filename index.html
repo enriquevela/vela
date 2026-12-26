@@ -14,22 +14,22 @@
 <meta property="og:image" content="https://enriquevela.github.io/vela/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A white sail with the name VELA on it. Enrique Vela, engineer by training, investor at heart.">
+<meta property="og:image:alt" content="Two white sails on their mast. Enrique Vela, engineer by training, investor at heart.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<!-- All the code of the site is in site-3/. If it changes once published, rename the folder (site-4) here and in
+<!-- All the code of the site is in site-4/. If it changes once published, rename the folder (site-5) here and in
      second-brain/: a browser can then never mix a new page with an old script, which is what broke the first version.
      For the same reason, nothing here is preloaded. -->
-<link rel="stylesheet" href="site-3/site.css">
+<link rel="stylesheet" href="site-4/site.css">
 <script>document.documentElement.classList.add('js'); setTimeout(function () { document.documentElement.classList.add('up'); }, 1800);</script>
 </head>
 <body>
 <main>
 
   <section class="hero" id="top" data-ground>
-    <div class="fig" data-figure="hero" role="img" aria-label="A white sail with the name VELA on it, moving in the wind."><picture><source media="(max-width: 899px)" srcset="site-3/still/hero-tall.svg"><img class="still" src="site-3/still/hero.svg" alt=""></picture></div>
+    <div class="fig" data-figure="hero" role="img" aria-label="Two white sails on their mast, filling with wind."><picture><source media="(max-width: 899px)" srcset="site-4/still/hero-tall.svg"><img class="still" src="site-4/still/hero.svg" alt=""></picture></div>
     <div class="who">
       <h1>Enrique Vela</h1>
       <p>Engineer by training, investor at heart.</p>
@@ -37,6 +37,7 @@
       <p class="now">Co-founder and co-president of the Comillas Private Equity &amp; Venture Capital Club.</p>
     </div>
     <a class="toindex" href="#index" data-index>Index</a>
+    <a class="down" href="#about" aria-label="Go on"><svg viewBox="0 0 22 46" aria-hidden="true"><path d="M11 0v44M2 35l9 9 9-9"/></svg></a>
   </section>
 
   <section class="paper" data-ground>
@@ -67,8 +68,8 @@
         </div>
       </article>
 
-      <article class="club" id="club">
-        <div class="fig burgee" data-figure="burgee" role="img" aria-label="The club’s flag: a purple pennant with its white emblem of a crown and two crossed keys, flying."><img class="still" src="site-3/still/burgee.webp" alt=""></div>
+      <article class="club" id="club" data-ground>
+        <div class="fig burgee" data-figure="burgee" role="img" aria-label="The club’s flag: a white pennant with its purple emblem of a crown and two crossed keys, flying."><img class="still" src="site-4/still/burgee.webp" alt=""></div>
         <header>
           <h3><a href="https://comillaspevcclub.es">Comillas Private Equity &amp; Venture Capital Club</a></h3>
           <p>Co-Founder and Co-President, Madrid, since May 2024</p>
@@ -91,23 +92,24 @@
       </article>
 
       <div class="jobs">
+        <h3 class="other">Other experience</h3>
         <article>
-          <h3><a href="https://www.mbs.miami.edu/faculty-research/academic-departments/economics/index.html">University of Miami, Department of Economics</a></h3>
+          <h4><a href="https://www.mbs.miami.edu/faculty-research/academic-departments/economics/index.html">University of Miami, Department of Economics</a></h4>
           <p class="when">Research Assistant to Prof. Manuel Santos, October 2025 to January 2026</p>
           <p>Housing bubbles in superstar cities: New York, Miami and Dubai.</p>
         </article>
         <article>
-          <h3>Real Estate Private Credit</h3>
+          <h4>Real Estate Private Credit</h4>
           <p class="when">Short project, Miami, August to September 2025</p>
           <p>Investment teasers and LP fundraising materials.</p>
         </article>
         <article>
-          <h3><a href="https://www.svamarquitectos.com">SVAM Arquitectos y Consultores</a></h3>
+          <h4><a href="https://www.svamarquitectos.com">SVAM Arquitectos y Consultores</a></h4>
           <p class="when">Summer Intern, Madrid, June to July 2024</p>
           <p>Project valuation, cost analysis and feasibility studies.</p>
         </article>
         <article>
-          <h3>Academic Tutor</h3>
+          <h4>Academic Tutor</h4>
           <p class="when">Private lessons, 2021 to 2025</p>
           <p>Calculus, Algebra, Physics, Chemistry and Mechanics.</p>
         </article>
@@ -132,16 +134,16 @@
           <li><a href="documents/Tokenization_Private_Equity_Fund_Executive_Summary.pdf">Read the summary (PDF)</a></li>
         </ul>
       </div>
-      <div class="side">
-        <div class="fig pieces" data-figure="pieces" role="img" aria-label="One sail cut first into 20 pieces and then into 1,500, all with the same area."><img class="still" src="site-3/still/pieces.svg" alt=""></div>
+      <div class="side" data-told="once">
+        <div class="fig pieces" data-figure="pieces" role="img" aria-label="One sail cut first into 20 pieces and then into 1,500, all with the same area."><img class="still" src="site-4/still/pieces.svg" alt=""></div>
         <p class="cap">The same fund, cut for <button type="button" data-cut="20" aria-pressed="false">20 investors</button> or for <span class="nb"><button type="button" data-cut="1500" aria-pressed="true">1,500</button>.</span></p>
       </div>
     </article>
 
     <article class="idealista" id="idealista">
       <p class="say">On a price chart, a&nbsp;<span lang="es">vela</span> is a&nbsp;candlestick.</p>
-      <div class="chart" data-chart role="img" aria-label="Three candlesticks drawn to scale. Apax bought Idealista in 2015 at an enterprise value of €235M and sold at €1.32B. EQT bought in 2020 at €1.32B and sold at €2.9B. Cinven bought in 2024 at €2.9B; its candle is still open, and lit.">
-        <div class="fig flame" data-figure="flame"><img class="still" src="site-3/still/flame.webp" alt=""></div>
+      <div class="chart" data-told role="img" aria-label="Three candlesticks drawn to scale. Apax bought Idealista in 2015 at an enterprise value of €235M and sold at €1.32B. EQT bought in 2020 at €1.32B and sold at €2.9B. Cinven bought in 2024 at €2.9B; its candle is still open, and lit.">
+        <div class="fig flame" data-figure="flame"><img class="still" src="site-4/still/flame.webp" alt=""></div>
         <i class="c1"></i><i class="c2"></i><i class="c3"></i>
         <p class="c1"><b>€235M</b> Apax, 2015<br>10–15x EBITDA</p>
         <p class="c2"><b>€1.32B</b> EQT, 2020<br>26.4x EBITDA</p>
@@ -173,14 +175,14 @@
           <li><a href="documents/Spotify_Financing_Journey.pdf">Read the case (PDF)</a></li>
         </ul>
       </div>
-      <div class="side">
-        <div class="fig candle" data-figure="candle" role="img" aria-label="A candle burning at both ends, from the convertible of 2016 to the direct listing of 2018."><img class="still" src="site-3/still/candle.webp" alt=""></div>
-        <p class="ends"><span>5% PIK interest</span> <span><b data-year>2018</b><em data-what>Direct listing</em></span> <span>Rising coupon</span></p>
+      <div class="side" data-told>
+        <div class="fig candle" data-figure="candle" role="img" aria-label="A candle burning at both ends, from the convertible of 2016 to the direct listing of 2018."><img class="still" src="site-4/still/candle.webp" alt=""></div>
+        <p class="ends"><span>5% PIK interest</span> <span><b data-year>2016</b><em data-what>$1B convertible</em></span> <span>Rising coupon</span></p>
       </div>
     </article>
 
     <article class="brain" id="second-brain">
-      <div class="fig watch" data-figure="watch" role="img" aria-label="A network of 1,324 notes seen from above, like boats at night. A beam of light turns over it, and the links between the notes show where it falls."><img class="still" src="site-3/still/watch.svg" alt=""></div>
+      <div class="fig watch" data-figure="watch" role="img" aria-label="A network of 1,324 notes seen from above, like boats at night. A beam of light turns over it, and the links between the notes show where it falls."><img class="still" src="site-4/still/watch.svg" alt=""></div>
       <div class="body">
         <p class="say">As a verb, <span lang="es">vela</span> means keeps watch.</p>
         <h3>Second Brain</h3>
@@ -200,14 +202,14 @@
         <h3>Debt Simulator</h3>
         <p class="lede">Set a loan and watch each payment split between interest and principal until the balance reaches zero.</p>
         <div class="text">
-          <p>The curve that cuts my name at the top of the page is a loan: 30&nbsp;years at&nbsp;6%. The first payments are mostly interest, so the debt barely moves. Then it falls away.</p>
+          <p>The curved edge of the sail at the top of the page is a loan: 30&nbsp;years at&nbsp;6%. The first payments are mostly interest, so the debt barely moves. Then it falls away.</p>
         </div>
         <ul class="doors">
           <li><a class="main" href="https://comillaspevcclub.es/tools/debt-simulator/">Open the Debt Simulator</a></li>
         </ul>
       </div>
       <div class="side">
-        <div class="fig loansail" data-figure="loan" role="img" aria-label="A sail drawn from a loan. Its length is the years, its edge what is still owed, and its two colours what each payment gives to interest and to principal."><img class="still" src="site-3/still/loan.svg" alt=""></div>
+        <div class="fig loansail" data-figure="loan" role="img" aria-label="A sail drawn from a loan. Its length is the years, its edge what is still owed, and its two colours what each payment gives to interest and to principal."><img class="still" src="site-4/still/loan.svg" alt=""></div>
         <div class="dials">
           <label for="rate">Interest <output for="rate" data-out="rate">6%</output><input type="range" id="rate" aria-label="Interest" min="0" max="15" step="0.25" value="6" data-in="rate"></label>
           <label for="years">Years <output for="years" data-out="years">30</output><input type="range" id="years" aria-label="Years" min="1" max="40" step="1" value="30" data-in="years"></label>
@@ -218,21 +220,21 @@
 
     <div class="small">
       <article id="supply-chain">
-        <div class="fig" data-figure="fleet" role="img" aria-label="Two years of stock in a warehouse, day by day. Each order that arrives looks like a small sail."><img class="still" src="site-3/still/fleet.webp" alt=""></div>
+        <div class="fig" data-figure="fleet" role="img" aria-label="Two years of stock in a warehouse, day by day. Each order that arrives looks like a small sail."><img class="still" src="site-4/still/fleet.webp" alt=""></div>
         <p class="cap">Two years of stock. Every order is a sail.</p>
         <h3>Supply Chain Simulator</h3>
         <p>Run a warehouse for two years. Choose how much to order and when, close the route, double the demand, and see what 1,020 policies would have earned. EOQ, safety stock, Monte Carlo, 3D.</p>
         <p class="door"><a class="main" href="supply-chain/">Open the simulator</a></p>
       </article>
       <article id="open-differential">
-        <div class="fig" data-figure="wake" role="img" aria-label="The tracks of two wheels through a corner. The outer one travels further and turns more times."><img class="still" src="site-3/still/wake.webp" alt=""></div>
+        <div class="fig" data-figure="wake" role="img" aria-label="The tracks of two wheels through a corner. The outer one travels further and turns more times."><img class="still" src="site-4/still/wake.webp" alt=""></div>
         <p class="cap">One mark for every turn of each wheel.</p>
         <h3>Open Differential</h3>
         <p>A 3D differential you can rotate and drive, to see why each wheel turns at its own speed through a corner.</p>
         <p class="door"><a class="main" href="open-differential/">Take it for a drive</a></p>
       </article>
       <article id="madrasa">
-        <div class="fig" data-figure="lateen" role="img" aria-label="A lateen sail with the Arabic word for sail, shirāʿ."><img class="still" src="site-3/still/lateen.webp" alt=""></div>
+        <div class="fig" data-figure="lateen" role="img" aria-label="A lateen sail with the Arabic word for sail, shirāʿ."><img class="still" src="site-4/still/lateen.webp" alt=""></div>
         <p class="cap">The word on it is Arabic for sail.</p>
         <h3>Madrasa</h3>
         <p>The app I&nbsp;built to learn Arabic: tap the things in a drawn market, trace the letters, take words apart and read short texts. In English and Spanish.</p>
@@ -298,10 +300,10 @@
     </div>
     <div class="sky" id="sky">
       <p class="say">And <span lang="es">Vela</span> is a&nbsp;constellation.</p>
-      <p class="from">From <button type="button" data-lat="40.42" aria-pressed="true">Madrid</button> only the top of the sail clears the horizon. <span class="nb">From <button type="button" data-lat="25.76" aria-pressed="false">Miami</button></span> or <button type="button" data-lat="25.2" aria-pressed="false">the Gulf</button> you see it whole.</p>
-      <div class="fig" data-figure="sky" role="img" aria-label="The constellation Vela above the southern horizon. Its main stars have Arabic names: Suhail, Alsephina and Markeb."><img class="still" src="site-3/still/sky.webp" alt=""></div>
+      <p class="from">Seen from <span class="nb"><button type="button" data-lat="40.42" aria-pressed="false">Madrid</button> <button type="button" data-lat="25.76" aria-pressed="true">Miami</button> <button type="button" data-lat="25.2" aria-pressed="false">Dubai</button></span></p>
+      <div class="fig" data-figure="sky" role="img" aria-label="The constellation Vela above the southern horizon. Its main stars have Arabic names: Suhail, Alsephina and Markeb."><img class="still" src="site-4/still/sky.webp" alt=""></div>
     </div>
-    <p class="last">Now you will see it <span class="nb">everywhere.</span></p>
+    <div class="water" aria-hidden="true"></div>
   </section>
 
 </main>
@@ -322,6 +324,6 @@
     <a href="#contact" data-group="contact"><span>Contact</span></a>
   </div>
 </nav>
-<script type="module" src="site-3/main.js" onerror="document.documentElement.classList.remove('js')"></script>
+<script type="module" src="site-4/main.js" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

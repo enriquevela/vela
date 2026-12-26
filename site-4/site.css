@@ -24,6 +24,9 @@
   --sail-night: #16232f;
   --line-night: #6f8799;
   --road: #1c3444;
+  --club: #450b47;    /* the club, and nothing else */
+  --block: #1d3444;   /* what can be chosen, on the night */
+  --block-on: #2c4a5e;
 
   --pad: max(clamp(20px, 5vw, 84px), (100vw - 1640px) / 2, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --gap: clamp(60px, 7.4vw, 124px);
@@ -54,7 +57,7 @@ h3 a { text-decoration-thickness: .05em; text-underline-offset: .13em; }
 button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 ::selection { background: var(--ink); color: #fff; }
-@media (hover: hover) { a:hover, .cap button:hover, .from button:hover, .areas button:hover, .jobs-of button:hover, .turn button:hover, .stops button:hover { text-decoration-thickness: .15em; } }
+@media (hover: hover) { a:hover, .cap button:hover, .areas button:hover { text-decoration-thickness: .15em; } }
 p { text-wrap: pretty; }
 .even { text-wrap: balance; }
 .text p + p, .lead p + p { margin-top: .7em; }
@@ -68,9 +71,13 @@ p { text-wrap: pretty; }
 main a { padding: .42em 0; } /* room for a finger; it moves nothing */
 .doors li > span { display: block; line-height: 1.28; margin-top: .1em; text-wrap: balance; }
 .main { font-size: 1.24em; line-height: 1.15; }
+/* what you choose or press: solid blocks, and the one you are in is the white one */
+.jobs-of button, .turn button, .stops button, .from button { padding: .56em .8em .62em; line-height: 1.18; font-weight: 700; text-align: left; background: var(--block); color: #fff; }
+.jobs-of [aria-pressed="true"], .turn [aria-pressed="true"], .from [aria-pressed="true"], .stops [aria-selected="true"] { background: #fff; color: var(--ink); }
+@media (hover: hover) { .jobs-of button:hover, .turn button:hover, .from button:hover, .stops button:hover { background: var(--block-on); } .jobs-of [aria-pressed="true"]:hover, .turn [aria-pressed="true"]:hover, .from [aria-pressed="true"]:hover, .stops [aria-selected="true"]:hover { background: #fff; } }
 /* a word you can press inside a sentence */
-.cap button, .from button { padding: .35em 0; margin: -.35em 0; text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .18em; }
-.cap button[aria-pressed="true"], .from button[aria-pressed="true"] { font-weight: 700; text-decoration: none; }
+.cap button { padding: .35em 0; margin: -.35em 0; text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .18em; }
+.cap button[aria-pressed="true"] { font-weight: 700; text-decoration: none; }
 
 /* a picture: the still one underneath, the living one on top once it lives */
 .fig { position: relative; touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -79,18 +86,20 @@ main a { padding: .42em 0; } /* room for a finger; it moves nothing */
 .fig.live > canvas { visibility: visible; }
 .hero .still, .loansail .still, .pieces .still { object-fit: fill; }
 
-/* the first screen */
-/* what is it and whose: the name, the sail and the word that explains it all fit in the first look */
-.hero { position: relative; background: var(--sea); color: var(--on-sea); height: 76vh; height: 76svh; height: round(76svh, 1px); min-height: 400px; overflow: hidden; overflow: clip; }
-.hero .fig { position: absolute; inset: 0; --wide: .66; --high: .84; }
-.js .hero .fig > canvas, .js .hero .still { transform: translateY(101%); }
-.js.up .hero .fig > canvas, .js.up .hero .still { transform: none; transition: transform 1.15s cubic-bezier(.16, .84, .3, 1); }
+/* the first screen: the whole window, and nothing of what comes next. The sails go up their mast */
+.hero { position: relative; background: var(--sea); color: var(--on-sea); height: 100vh; height: 100svh; min-height: 400px; overflow: hidden; overflow: clip; }
+.hero .fig { position: absolute; inset: 0; --mast: .13; --wide: .49; --high: .91; }
+.hero .fig::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--mast) * 100% - 7px); width: 7px; background: var(--line); }
+.js .hero .fig > canvas, .js .hero .still { transform: scaleY(0); transform-origin: 50% 100%; }
+.js.up .hero .fig > canvas, .js.up .hero .still { transform: none; transition: transform 1.5s cubic-bezier(.22, .72, .22, 1); }
 .who { position: absolute; left: calc(var(--pad) + (100% - 2 * var(--pad) - var(--col)) * 5 / 12 + var(--col)); right: calc(var(--pad) + 6px); top: 10vh; top: 10svh; pointer-events: none; }
-.who h1 { font-size: clamp(2.6rem, min(5.3vw, 9.6vh), 8rem); }
+.who h1 { font-size: clamp(2.6rem, min(5.9vw, 10.6vh), 9rem); }
 .who p { margin-top: .28em; font-size: clamp(1.2rem, min(2vw, 3.6vh), 3rem); line-height: 1.12; }
 .who .now { text-wrap: balance; margin-top: .75em; font-size: clamp(1rem, min(1.56vw, 2.8vh), 2.3rem); line-height: 1.26; font-weight: 500; }
 .who .now + .now { margin-top: .12em; }
 .toindex { display: none; }
+.down { position: absolute; right: calc(var(--pad) + 6px); bottom: 5vh; bottom: 5svh; padding: 10px !important; margin-right: -10px; }
+.down svg { width: 22px; height: 46px; fill: none; stroke: currentColor; stroke-width: 2; }
 
 /* experience: on the white cloth of the sail itself */
 .paper { background: var(--paper); padding: clamp(44px, 4.6vw, 80px) var(--pad) var(--gap); }
@@ -106,12 +115,16 @@ main a { padding: .42em 0; } /* room for a finger; it moves nothing */
 .points li { position: relative; padding-left: 1.15em; text-wrap: balance; }
 .points li + li { margin-top: .38em; }
 .points li::before { content: ""; position: absolute; left: 0; top: .42em; width: .44em; height: .54em; background: var(--sea); clip-path: polygon(0 0, 100% 100%, 0 100%); } /* a small sail, like the ones on the sliders */
-.club { margin-top: var(--gap); }
+/* the club, on its own colour: what is on the purple is the club's, and what comes after it is not */
+.club { background: var(--club); color: #fff; margin: var(--gap) calc(var(--pad) * -1) 0; padding: clamp(40px, 4.4vw, 76px) var(--pad); }
+.club .points li::before { background: #fff; }
 .burgee { aspect-ratio: 2.05; margin-left: calc(var(--pad) * -1); }
 .club .did { margin-top: .9em; }
-.jobs { margin-top: var(--gap); display: grid; gap: 34px var(--col); }
-.jobs h3 { font-size: 1.24em; line-height: 1.1; letter-spacing: -.008em; }
-.jobs h3 + .when { margin-top: .3em; font-weight: 500; line-height: 1.28; }
+.club .doors { border-top: 1px solid rgba(255, 255, 255, .36); padding-top: 1.4em; }
+.jobs { margin-top: calc(var(--gap) * .8); display: grid; gap: 34px var(--col); }
+.jobs h4 { font-size: 1.24em; line-height: 1.1; letter-spacing: -.008em; text-wrap: balance; }
+.jobs h4 a { text-decoration-thickness: .05em; text-underline-offset: .13em; }
+.jobs h4 + .when { margin-top: .3em; font-weight: 500; line-height: 1.28; }
 .jobs p + p { margin-top: .45em; }
 
 /* projects: the only ones on a dark ground, and it gets darker */
@@ -121,7 +134,7 @@ main a { padding: .42em 0; } /* room for a finger; it moves nothing */
 .projects > :not(.fall) { position: relative; padding-left: var(--pad); padding-right: var(--pad); }
 .projects > article, .small { margin-top: var(--gap); }
 .projects h2 + article { margin-top: clamp(28px, 3vw, 52px); }
-#experience, #club, .projects [id] { scroll-margin-top: var(--air); }
+#experience, .projects [id] { scroll-margin-top: var(--air); }
 #tokenized-fund { scroll-margin-top: calc(var(--air) + .95 * clamp(2.7rem, 5.2vw, 5rem) + clamp(28px, 3vw, 52px)); } /* with its title above */
 .cap { margin-top: .8em; line-height: 1.3; }
 
@@ -136,10 +149,18 @@ main a { padding: .42em 0; } /* room for a finger; it moves nothing */
 .chart i.c1 { top: calc(var(--room) + var(--h) * .54483); height: calc(var(--h) * .37414); }
 .chart i.c2 { top: var(--room); height: calc(var(--h) * .54483); }
 .chart i.c3 { top: var(--room); height: 5px; }
-.chart.play i { animation: rise .8s cubic-bezier(.3, .6, .2, 1) .2s backwards; }
-.chart.play i.c2 { animation-delay: .7s; }
-.chart.play i.c3 { animation: none; }
-@keyframes rise { from { transform: scaleY(0); } }
+/* it waits for you with the first purchase, and then each candle opens where the one before closes. The flame comes last */
+.chart i.c1 { --open: .035; }
+.chart i.c2 { --open: .024; }
+.chart[data-state="wait"] i.c1 { transform: scaleY(var(--open)); }
+.chart[data-state="wait"] :is(i.c2, i.c3, p.c2, p.c3, .still) { opacity: 0; }
+.chart[data-state="go"] i.c1 { animation: grow 1.25s cubic-bezier(.5, 0, .2, 1) .35s backwards; }
+.chart[data-state="go"] i.c2 { animation: appear .2s 1.6s backwards, grow 1.25s cubic-bezier(.5, 0, .2, 1) 1.95s backwards; }
+.chart[data-state="go"] p.c2 { animation: appear .3s 1.6s backwards; }
+.chart[data-state="go"] i.c3, .chart[data-state="go"] p.c3 { animation: appear .3s 3.2s backwards; }
+.chart[data-state="go"] .still { animation: appear .6s 3.5s backwards; }
+@keyframes grow { from { transform: scaleY(var(--open)); } }
+@keyframes appear { from { opacity: 0; } }
 .chart p { position: absolute; line-height: 1.18; white-space: nowrap; font-size: .95em; padding-top: 10px; }
 .chart p b { display: block; font-size: 1.62em; line-height: 1; letter-spacing: -.02em; margin-bottom: .16em; }
 .chart p.c1 { top: calc(var(--room) + var(--h) * .91897); }
@@ -194,15 +215,18 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 .skills dd { margin-top: .2em; line-height: 1.34; text-wrap: pretty; }
 
 /* contact: the night sky */
-.contact { background: var(--sky); color: #fff; padding: var(--air) var(--pad) clamp(48px, 5vw, 84px); overflow: hidden; overflow: clip; }
+.contact { background: var(--sky); color: #fff; padding: var(--air) var(--pad) 0; overflow: hidden; overflow: clip; }
 .reach ul { margin-top: 1.1em; font-size: clamp(1.4rem, 2.05vw, 2.05rem); line-height: 1.16; }
 .reach li + li { margin-top: .5em; }
 .reach a { font-weight: 700; }
 .reach li span { display: block; font-size: 1.125rem; margin-top: .15em; }
 .reach .even { margin-top: 1.6em; }
-.from { margin-top: .7em; line-height: 1.4; text-wrap: balance; }
-.sky .fig { height: 300px; border-bottom: 1px solid var(--line-night); }
-.last { font-weight: 700; font-size: clamp(2.7rem, 7.4vw, 7.6rem); line-height: .92; letter-spacing: -.03em; text-wrap: balance; margin-top: clamp(40px, 4.4vw, 76px); }
+.from { margin-top: .9em; line-height: 1.3; }
+.from button { padding: .42em .8em .48em; }
+.from button:first-child { margin-left: .4em; }
+/* the sea at night: the horizon goes from one side of the page to the other */
+.sky .fig { height: 300px; }
+.water { height: clamp(44px, 9vh, 96px); margin: 0 calc(var(--pad) * -1); background: #0b1c29; border-top: 1px solid var(--line-night); }
 
 /* the line on the right. Without its script it is a plain index at the end of the page */
 .line { --touch: 0; background: var(--sky); color: #fff; padding: 0 var(--pad) 60px; }
@@ -214,7 +238,6 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 .line.mast a span { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: .34em 1.15em .36em .7em; font-weight: 500; line-height: 1.1; background: #fff; color: var(--ink); clip-path: polygon(0 0, 100% 0, calc(100% - .55em) 50%, 100% 100%, 0 100%); visibility: hidden; pointer-events: none; }
 .line.mast a.on-light span { background: var(--ink); color: #fff; }
 .line.mast a.hot span { visibility: visible; }
-.line .tell { display: none; }
 
 @media (min-width: 900px) {
   .intro, .job.first { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--col); align-items: start; }
@@ -226,7 +249,8 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
   .club .doors li + li { margin: 0; }
   .club .doors li:nth-child(4) { grid-area: 1 / 4; }
   .club .doors li:nth-child(5) { grid-area: 2 / 4; }
-  .jobs { grid-template-columns: 1.25fr 1fr 1.25fr .8fr; column-gap: 3.4vw; }
+  .jobs { grid-template-columns: 1.25fr 1fr 1.25fr .8fr; column-gap: 3.4vw; row-gap: clamp(26px, 2.8vw, 48px); }
+  .jobs .other { grid-column: 1 / -1; }
 
   .fund, .spotify, .debt { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--col); align-items: center; }
   .idealista { --room: 178px; --h: 440px; display: grid; grid-template-columns: 7fr 5fr; column-gap: var(--col); align-items: center; }
@@ -247,19 +271,22 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
   .mark { margin: 0 !important; }
   .mark span { display: block; margin: .1em 0 0; }
   .skills { grid-template-columns: repeat(3, 1fr); }
-  .contact { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--col); }
-  .sky .fig { height: 380px; }
-  .last { grid-column: 1 / -1; }
+  .contact { display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: 1fr auto; column-gap: var(--col); min-height: 100vh; min-height: 100svh; }
+  .sky { display: flex; flex-direction: column; }
+  .sky .fig { height: auto; min-height: 340px; flex: 1; margin-top: 24px; }
+  .water { grid-column: 1 / -1; }
 }
 
 /* a phone: the name on top, the sail below it, and the line at the very edge */
 @media (max-width: 899px) {
-  .hero { display: flex; flex-direction: column; height: 88vh; height: 88svh; height: round(88svh, 1px); }
+  .hero { display: flex; flex-direction: column; height: 100vh; height: 100lvh; } /* also behind the browser's own bar, which can be seen through */
+  .down { display: none; }
   .who { order: -1; position: relative; inset: auto; padding: calc(20px + env(safe-area-inset-top)) var(--pad) 0; }
   .who h1 { font-size: clamp(2.5rem, 11.6vw, 4.6rem); }
   .who p { font-size: clamp(1.18rem, 5.2vw, 2rem); }
   .who .now { font-size: clamp(1.02rem, 4.35vw, 1.6rem); line-height: 1.24; margin-top: .5em; }
-  .hero .fig { position: relative; inset: auto; flex: 1; min-height: 0; margin-top: 6px; --wide: 1; }
+  .hero .fig { position: relative; inset: auto; flex: 1; min-height: 0; margin-top: 6px; --mast: .2; --wide: .78; }
+  .hero .fig::after { width: 5px; left: calc(var(--mast) * 100% - 5px); }
   .lead { margin-top: 1em; }
   .did, .club header { margin-top: 1.1em; }
   .side { margin-top: 30px; }
@@ -279,7 +306,6 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
   .line.mast.open a { padding: .46em 0; font-size: 1.24em; line-height: 1.16; }
   .line.mast.open a[aria-current] span { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
   .line.mast.open canvas { visibility: hidden; }
-  .line.telling .tell { display: block; position: absolute; right: 24px; transform: translateY(-50%); white-space: nowrap; font-weight: 500; line-height: 1.1; padding: .34em .7em .36em; background: var(--ink); color: #fff; pointer-events: none; }
 }
 @media (min-width: 900px) and (max-height: 480px) { .who { top: 3vh; } }
 /* a phone on its side */
@@ -307,11 +333,11 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 .hint a, .out a { font-weight: 700; }
 .out { margin-top: 1.4em; }
 .scr .now { margin-top: .5em; color: var(--light); font-weight: 700; min-height: 1.4em; }
-.areas button, .jobs-of button { padding: .3em 0; text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .18em; }
+.areas button { padding: .3em 0; text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .18em; }
 .areas button[aria-pressed="true"] { color: var(--light); font-weight: 700; text-decoration: none; }
-.jobs-of button[aria-pressed="true"] { font-weight: 700; text-decoration: none; }
-.areas, .jobs-of { display: flex; flex-wrap: wrap; column-gap: 1.3em; }
-.jobs-of { margin-top: .35em; }
+.areas { display: flex; flex-wrap: wrap; column-gap: 1.3em; }
+.jobs-of { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 1.1em; }
+.jobs-of button:nth-child(3) { grid-column: 1 / -1; }
 /* the tools and the team: a list, until the drawing puts each one in its place */
 .spots { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 1.4em 1em; margin-top: 2em; line-height: 1.18; }
 .spots b, .spots span { display: block; }
@@ -324,7 +350,6 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 .end { margin-top: 1.6em; }
 .end p:first-child { font-size: 1.42em; line-height: 1.2; font-weight: 500; }
 .turn { margin-top: .5em; }
-.turn button { font-weight: 700; padding: .42em 0; text-decoration: underline; text-decoration-thickness: .075em; text-underline-offset: .18em; }
 .stage { height: 78vw; max-height: 70vh; margin: 10px var(--pad) 30px; }
 .stage .still { object-position: 0 50%; }
 
@@ -336,6 +361,8 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
   .js .hold { position: fixed; z-index: 1; inset: 0; height: 100vh; height: 100svh; padding: clamp(74px, 13vh, 150px) calc(var(--pad) + 14px) 0 var(--pad); pointer-events: none; }
   .js .hold.on .words, .js .hold.on .areas { pointer-events: auto; }
   .js .words { will-change: opacity, transform; }
+  .js:not([data-at]) .hold:not(.on) > *, .js:not([data-at]) .stage .still { opacity: 0; } /* until the script puts each screen in its place there is only the first one */
+  .js .stage .still { transition: opacity .35s; }
   .js .stage:not(.live) ~ main .hold:not(.on) .spots { visibility: hidden; } /* until the drawing arrives, each list only on its own screen */
   .js .stage.live ~ main .spots { position: absolute; inset: 0; display: block; margin: 0; opacity: 0; will-change: transform, opacity; }
   .js .stage.live ~ main .spots li { position: absolute; text-align: center; white-space: nowrap; transform: translateX(-50%); }
@@ -358,6 +385,12 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 @media (min-width: 900px) {
   .words { max-width: calc((100% - var(--col)) * 5 / 12); }
   .words.split, .words.flow { max-width: none; }
+  .flow .split { align-items: baseline; }
+  .flow h2 { white-space: nowrap; }
+  .jobs-of { grid-template-columns: repeat(5, auto); gap: 6px; margin-top: clamp(16px, 3.2vh, 34px); }
+  .jobs-of button:nth-child(3) { grid-column: auto; }
+  .jobs-of button, .flow .turn button { padding: .8em 1em .86em; }
+  .jobs-of button { font-size: clamp(.8em, 1.36vw, 1em); padding: .8em .9em .86em; }
   .split { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--col); }
   .split .more { margin-top: .3em; }
   .steps { grid-template-columns: repeat(4, 1fr); column-gap: 3.4vw; }
@@ -365,7 +398,7 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
   .turn { margin: 0; }
 }
 @media (min-width: 900px) and (min-height: 520px) {
-  .js .steps { margin-top: clamp(44px, 16vh, 190px); font-size: 1.08em; }
+  .js .steps { margin-top: clamp(34px, 12vh, 150px); font-size: 1.08em; }
   .js .steps li { padding-top: 44px; }
   .js .steps li p { min-height: 5.2em; } /* four lines: what follows never moves */
   .js .end { margin-top: clamp(10px, 3.4vh, 44px); }
@@ -388,8 +421,10 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
   .js .end { margin-top: clamp(.5em, 2.6svh, 1.8em); }
   .js .end p:first-child { font-size: 1.24em; }
   .js .turn { margin-top: .1em; }
-  .js .jobs-of { column-gap: 1em; font-size: .94em; }
-  .js .jobs-of button { padding: .16em 0; }
+  .js .jobs-of { font-size: min(.94em, 4.1vw); margin-top: .8em; }
+  .js .jobs-of button { padding: clamp(.36em, 1.05svh, .62em) .5em clamp(.4em, 1.1svh, .66em) .64em; }
+  .js .flow .turn { margin-top: .6em; }
+  .js .flow .turn button { font-size: .94em; padding: clamp(.36em, 1.05svh, .62em) .8em clamp(.4em, 1.1svh, .66em) .64em; }
 }
 
 /* ---- the two cases you can play with ---- */
@@ -401,9 +436,9 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 .play .lede { font-size: 1.16em; }
 .play h2 + p { margin-top: .6em; }
 .play p + p { margin-top: .7em; }
-.stops { display: flex; flex-wrap: wrap; gap: 0 1.5em; }
-.stops button { padding: .35em 0; text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .18em; }
-.stops button[aria-selected="true"] { font-weight: 700; text-decoration: none; }
+.stops { display: flex; flex-wrap: wrap; gap: 5px; }
+.stops button { padding: .46em .8em .52em; }
+.stops span { font-weight: 500; }
 .own { font-weight: 500; }
 .plot { position: relative; height: min(56vh, max(380px, 58vw)); margin-top: 8px; }
 .plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -425,7 +460,6 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 .ticks span::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 7px; background: currentColor; }
 .ticks + label { margin-top: .4em; }
 .dials + p { margin-top: 1em; }
-.turn button { font-size: 1.12em; }
 .tale section > .turn { margin-top: 1em; }
 .fine { margin-top: var(--gap); }
 .fine .doors { margin-top: 0; }
@@ -439,19 +473,19 @@ html:not(.js) p button { text-decoration: none; cursor: auto; font-weight: inher
 .month.lit .interest { fill: var(--interest); }
 .month.lit .gain { fill: #fff; }
 .grip.across { touch-action: pan-y; }
-.board .turn { display: flex; flex-wrap: wrap; gap: 0 1.6em; margin-top: 0; }
-.board .turn button, .against .turn button { font-size: 1em; }
+.board .turn, .against .turn { display: flex; flex-wrap: wrap; gap: 5px; margin-top: .3em; }
 .second { margin-top: var(--gap); }
 .company { height: 180px; margin-top: 0; }
-.against .turn { display: flex; flex-wrap: wrap; gap: 0 1.6em; margin-top: 0; }
 @media (max-width: 1160px) { .stops span { display: none; } }
 html:not(.js) .tale section + section { margin-top: 1.6em; }
-html:not(.js) .board, html:not(.js) .against, html:not(.js) .tale .turn, html:not(.js) .play .dials, html:not(.js) .result { display: none; }
+html:not(.js) .from, html:not(.js) .jobs-of, html:not(.js) .flow .turn, html:not(.js) .board, html:not(.js) .against, html:not(.js) .tale .turn, html:not(.js) .play .dials, html:not(.js) .result { display: none; }
 @media (max-width: 899px) {
   .play { padding-top: 10px; }
   .play .lede { font-size: 1.08em; margin-top: .6em; }
   .board { margin-top: .7em; }
-  .stops { justify-content: space-between; column-gap: .6em; }
+  .stops { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 4px; }
+  .stops button { padding: .46em .5em .52em; text-align: center; }
+  .stops button:last-child { padding: .46em .8em .52em; }
   .tale { margin-top: 1.4em; }
   .second { display: flex; flex-direction: column; }
   .second > div:first-child { display: contents; }

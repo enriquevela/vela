@@ -1,11 +1,11 @@
 // One drawing behind the whole page of the second brain. The same 1,324 notes change shape as you go down:
-// 0 the network on watch, 1 a brain, 2 the horizon with every link, 3 six watches, 4 a current, 5 the sail of the first page.
+// 0 the network on watch, 1 a brain, 2 the horizon with every link, 3 six watches, 4 a current, 5 a sail, tied at random.
 // Yellow is only for what gives light, as everywhere else on the site.
 
 import { board, calm, clamp, intact, sheet, tone } from '../stage.js';
 import { AREAS, load, size } from '../network.js';
 import { DEFAULT, growth, owed } from '../loan.js';
-import { trace, vela } from '../lettering.js';
+import { trace } from '../lettering.js';
 
 const net = load(new URL('../notes.json', import.meta.url).href);
 net.catch(() => {});
@@ -190,22 +190,19 @@ function layout(W, H, dom) {
     ? { up: true, at: Math.min(9, pad * 0.45), from: 0, to: H, gates: steps.map((s) => s.y + 11), wide: Math.min(5, pad * 0.24) }
     : { up: false, at: steps[0].y, from: -30, to: W + 30, gates: steps.map((s) => s.x + 7), wide: 13 };
 
-  // 5: the sail of the first page, printed in notes
+  // 5: a sail made of net
   const S = phone
-    ? { x0: pad, w: inner * 0.94, foot: H - 26, h: Math.max(H * 0.2, Math.min(H - end[5] - 44, inner * 0.8)) }
-    : { x0: left + wide * 0.03, w: wide * 0.95, foot: 0, h: Math.min(H * 0.7, wide * 0.8) };
+    ? { x0: pad + 4, w: inner * 0.94, foot: H - 26, h: Math.max(H * 0.2, Math.min(H - end[5] - 48, inner * 0.86)) }
+    : { x0: left + wide * 0.06, w: wide * 0.88, foot: 0, h: Math.min(H * 0.74, wide * 0.86) };
   if (!phone) S.foot = H * 0.5 + S.h / 2;
-  const print = halftone({ x0: S.x0, w: S.w, foot: S.foot, head: S.foot - S.h, G: growth(DEFAULT.rate, DEFAULT.years) }, N);
-  const ink = new Uint8Array(N);
-  const sail = new Float32Array(N * 2); // the same places from 0 to 1, for the wind
-  print.dots.forEach(([px, py, c], i) => {
-    pos[5][2 * i] = px;
-    pos[5][2 * i + 1] = py;
-    rad[5][i] = print.s * lerp(0.12, 0.475, c ** 0.8);
-    ink[i] = c > 0.5 ? 1 : 0;
-    sail[2 * i] = (px - S.x0) / S.w;
-    sail[2 * i + 1] = (S.foot - py) / S.h;
-  });
+  const cloth = net5(S.w / S.h, N);
+  const u5 = Math.min(phone ? 0.8 : 1.35, S.w / 470);
+  for (let i = 0; i < N; i++) {
+    const [u, v] = cloth.at[i];
+    pos[5][2 * i] = S.x0 + u * S.w;
+    pos[5][2 * i + 1] = S.foot - v * S.h;
+    rad[5][i] = size(notes.d[i]) * u5;
+  }
 
   // the tools, around the brain
   const bx = 200 * brain.s;
@@ -215,51 +212,82 @@ function layout(W, H, dom) {
     : [[-1, -0.96], [-1.14, 0], [-1, 0.96], [1, -0.96], [1.14, 0], [1, 0.96]].map(([u, v]) => ({ x: brain.x + u * (bx + 36), y: brain.y + v * Math.max(by * 0.9, 118), over: v < 0 })));
   tools.forEach((q) => { q.a = Math.atan2(q.y - lamp.y, q.x - lamp.x); });
 
-  // the notes by area and by whether they end up in a letter: everything of one colour is painted at once
-  const groups = notes.n.map(() => [[], []]);
-  for (let i = 0; i < N; i++) groups[notes.area[i]][ink[i]].push(i);
-  return { W, H, phone, disc, brain, lamp, line, teams, per, flow, tools, S, pos, rad, sail, groups, noise };
+  // the notes by area: everything of one colour is painted at once
+  const groups = notes.n.map(() => []);
+  for (let i = 0; i < N; i++) groups[notes.area[i]].push(i);
+  return { W, H, phone, disc, brain, lamp, line, teams, per, flow, tools, S, pos, rad, cloth, groups, noise };
 }
 
-// The sail with the name, as a printer would do it: big dots for the ink, small ones for the cloth. Exactly n dots.
-function halftone(box, n) {
-  const { x0, w, foot, head, G } = box;
-  const g = document.createElement('canvas').getContext('2d');
-  const h = foot - head;
-  let s = Math.sqrt((2 * 0.642 * w * h) / (Math.sqrt(3) * n));
-  const v = vela(box, { gap: s * 1.75, margin: s * 1.35 });
-  const letters = new Path2D();
-  for (const l of v.letters) for (const pts of [l.outer, ...l.holes]) trace(letters, pts);
-  let dots = [];
-  for (let tries = 0; tries < 60; tries++) {
-    dots = [];
-    const row = (s * Math.sqrt(3)) / 2;
-    for (let j = 0; j * row < h; j++) {
-      const y = foot - row / 2 - j * row;
-      for (let i = 0; i * s < w + s; i++) {
-        const x = x0 + s * (0.5 + i + (j % 2 ? 0.5 : 0));
-        const t = (x - x0) / w;
-        if (t > 1 || foot - y > h * owed(t, G) - s * 0.3) continue;
-        let c = 0;
-        for (const [a, b] of [[0, 0], [-0.3, -0.18], [0.3, -0.18], [-0.3, 0.18], [0.3, 0.18], [0, -0.34], [0, 0.34]]) c += g.isPointInPath(letters, x + a * s, y + b * s, 'evenodd') ? 1 / 7 : 0;
-        dots.push([x, y, c]);
-      }
+// The sail of the last screen, in a box of 1 by 1: a rope all round it, the notes thrown on it at random
+// and each one tied to a few of those it fell next to. It only depends on the shape of the sail.
+let woven = null;
+function net5(shape, N) {
+  const key = Math.round(shape * 20);
+  if (woven?.key === key) return woven;
+  const rand = rng(11);
+  const G = growth(DEFAULT.rate, DEFAULT.years);
+  const far = (p, q) => Math.hypot((p[0] - q[0]) * shape, p[1] - q[1]);
+  const step = Math.sqrt((0.642 * shape) / N);
+  // the rope: down the free edge, along the foot and up the mast
+  const rope = [];
+  const walk = (from, to, f) => {
+    let last = f(from);
+    rope.push(last);
+    for (let i = 1; i < 900; i++) {
+      const p = f(lerp(from, to, i / 900));
+      if (far(p, last) >= step * 1.15) { rope.push(p); last = p; }
     }
-    if (dots.length >= n) break;
-    s *= 0.992;
+  };
+  walk(0, 1, (t) => [t, owed(t, G)]);
+  walk(1, 0, (t) => [t, 0]);
+  walk(0, 1, (t) => [0, t]);
+  const at = rope.map((p) => [...p, 1]);
+  const cells = new Map();
+  const cell = (p) => `${Math.floor((p[0] * shape) / step / 2)},${Math.floor(p[1] / step / 2)}`;
+  const put = (p) => { const k = cell(p); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); };
+  const near = (p, reach = 1) => {
+    const [cx, cy] = cell(p).split(',').map(Number);
+    const all = [];
+    for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) all.push(...(cells.get(`${cx + i},${cy + j}`) || []));
+    return all;
+  };
+  at.forEach(put);
+  while (at.length < N) {
+    let best = null;
+    let room = -1;
+    for (let k = 0; k < 4; k++) {
+      const p = [rand(), rand(), 0];
+      if (p[1] > owed(p[0], G) - 0.012) { k--; continue; }
+      const d = near(p).reduce((m, q) => Math.min(m, far(p, q)), 1);
+      if (d > room) { room = d; best = p; }
+    }
+    at.push(best);
+    put(best);
   }
-  // a few too many: some of the small ones go
-  const rand = rng(5);
-  const small = dots.map((d, i) => [d[2] < 0.05 ? rand() : 2, i]).sort((a, b) => a[0] - b[0]);
-  const gone = new Set(small.slice(0, dots.length - n).map((q) => q[1]));
-  dots = dots.filter((_, i) => !gone.has(i)).sort((a, b) => a[0] - b[0]);
-  while (dots.length < n) dots.push(dots[dots.length - 1]);
-  return { s, dots };
+  const round = new Map(rope.map((p, i) => [at[i], i]));
+  // roughly from the mast outwards, as the current brings them, and otherwise dealt at random: no area ends up in a row
+  const turn = new Map(at.map((p) => [p, p[0] + rand() * 0.9]));
+  at.sort((p, q) => turn.get(p) - turn.get(q));
+  const id = new Map(at.map((p, i) => [p, i]));
+  const ties = Array.from({ length: N }, () => new Set());
+  const tie = (i, j) => { if (i !== j) { ties[i].add(j); ties[j].add(i); } };
+  const loop = [...round.keys()];
+  const outer = loop.flatMap((p, i) => [id.get(p), id.get(loop[(i + 1) % loop.length])]);
+  at.forEach((p, i) => {
+    const close = near(p, 2).filter((q) => q !== p && !(round.has(p) && round.has(q))).sort((q, r) => far(p, q) - far(p, r)).slice(0, 8);
+    const n = 1 + (rand() < 0.6) + (rand() < 0.25);
+    for (let k = 0; k < n && close.length; k++) tie(i, id.get(close.splice(Math.floor(rand() * close.length), 1)[0]));
+  });
+  const inner = [];
+  ties.forEach((set, i) => set.forEach((j) => { if (j > i) inner.push(i, j); }));
+  for (let i = 0; i < outer.length; i += 2) tie(outer[i], outer[i + 1]);
+  woven = { key, at, ties: ties.map((set) => [...set]), inner, outer };
+  return woven;
 }
 
 //             0     1     2     3     4     5
-const CLOTH = [1, 0.92, 0.9, 0.95, 0.62, 0.5]; // how bright the notes are
-const LETTER = [1, 0.92, 0.9, 0.95, 0.62, 1];
+const CLOTH = [1, 0.92, 0.9, 0.95, 0.62, 1]; // how bright the notes are
+const REACH = { 0: 18, 1: 14, 5: 20 }; // the screens where the notes answer to the hand, and from how far
 
 export default function brain(p) {
   const { memo, box, signal } = p;
@@ -280,6 +308,10 @@ export default function brain(p) {
   let hand = null; // where the pointer is on the horizon
   let handLeft = 0;
   let shown = null; // what the sheet of one area shows
+  const lit = new Map(); // the notes the hand is on or has just left: how far their links have grown, how much light is left
+  let note = -1; // the one it is on
+  let rest = 0; // seconds until the beam comes back
+  let open = 1; // how open the beam is: it closes while the hand is on a note
   const sheets = [];
 
   const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -450,8 +482,7 @@ export default function brain(p) {
       if (i0 === 3 && q > 0) [bx, by] = current(n, stop, slip);
       let r = lerp(rad[i0][n], rad[i0 + 1][n], k);
       if (belly) {
-        const sx = L.sail[2 * n];
-        const sy = L.sail[2 * n + 1];
+        const [sx, sy] = L.cloth.at[n];
         const free = Math.min(1, sx * 2.6) * Math.min(1, sy * 2.2) * belly;
         const puff = calm.matches ? 0 : 0.62 * Math.sin(9 * sx + 3.1 * sy - 1.9 * t) + 0.38 * Math.sin(15 * sx - 5 * sy - 3.1 * t);
         bx += free * puff * (phone ? 3 : 6.5);
@@ -477,7 +508,7 @@ export default function brain(p) {
       L.tools.forEach((k, i) => {
         // the light goes down the wire when it points at a tool
         const off = Math.abs(Math.atan2(Math.sin(k.a - memo.angle), Math.cos(k.a - memo.angle)));
-        const lit = off < HALF + 0.04 && on(1) > 0.5;
+        const lit = off < HALF + 0.04 && on(1) > 0.5 && open > 0.5;
         dom.tools.children[i].classList.toggle('lit', lit);
         const x = L.lamp.x + (k.x - L.lamp.x) * zoom;
         const y = L.lamp.y + (k.y - L.lamp.y) * zoom;
@@ -561,15 +592,29 @@ export default function brain(p) {
       g.fill();
     }
 
+    // the threads of the sail, once the notes are in their place
+    const net = i0 === 4 ? span(q, 0.82, 1) : 0;
+    if (net > 0.004) {
+      g.strokeStyle = C.notes;
+      for (const [list, alpha, thick] of [[L.cloth.inner, 0.42, 0.7], [L.cloth.outer, 0.95, phone ? 1.1 : 1.5]]) {
+        g.globalAlpha = alpha * net;
+        g.lineWidth = thick;
+        g.beginPath();
+        for (let i = 0; i < list.length; i += 2) {
+          g.moveTo(cur[2 * list[i]], cur[2 * list[i] + 1]);
+          g.lineTo(cur[2 * list[i + 1]], cur[2 * list[i + 1] + 1]);
+        }
+        g.stroke();
+      }
+    }
+
     // the notes
-    const e = ease(q);
-    for (let k = 0; k < 6; k++) for (const w of [0, 1]) {
-      const base = lerp((w ? LETTER : CLOTH)[i0], (w ? LETTER : CLOTH)[i0 + 1], e);
-      const dim = chosen >= 0 && chosen !== k ? lerp(1, 0.3, sky) : 1;
-      g.globalAlpha = base * dim;
-      g.fillStyle = w && i0 === 4 ? `color-mix(in srgb, #fff ${Math.round(q * 100)}%, ${C.notes})` : chosen === k ? C.light : C.notes;
+    const base = lerp(CLOTH[i0], CLOTH[i0 + 1], ease(q));
+    for (let k = 0; k < 6; k++) {
+      g.globalAlpha = base * (chosen >= 0 && chosen !== k ? lerp(1, 0.3, sky) : 1);
+      g.fillStyle = chosen === k ? C.light : C.notes;
       g.beginPath();
-      for (const n of groups[k][w]) {
+      for (const n of groups[k]) {
         if (guard > 0 && held[n]) continue;
         const r = rcur[n];
         g.moveTo(cur[2 * n] + r, cur[2 * n + 1]);
@@ -590,13 +635,13 @@ export default function brain(p) {
     if (on(0)) {
       const { x, y, R } = L.disc;
       g.save();
-      fan(g, x, y, R, memo.angle, HALF * on(0));
+      fan(g, x, y, R, memo.angle, HALF * on(0) * open);
       g.fillStyle = C.light;
       g.fill();
       g.clip();
       show(kept(0));
       g.restore();
-      disc(x, y, Math.max(5, R * 0.016) * on(0), C.light);
+      disc(x, y, Math.max(5, R * 0.016) * on(0) * (0.4 + 0.6 * open), C.light);
     }
     if (body > 0.004) {
       const s = L.brain.s * zoom;
@@ -609,7 +654,7 @@ export default function brain(p) {
         g.translate(200, 124);
         g.scale(1 / s, 1 / s);
         g.translate(-L.lamp.x, -L.lamp.y);
-        fan(g, L.lamp.x, L.lamp.y, 400 * s, memo.angle, HALF * on(1));
+        fan(g, L.lamp.x, L.lamp.y, 400 * s, memo.angle, HALF * on(1) * open);
         g.fillStyle = C.light;
         g.fill();
         g.clip();
@@ -635,6 +680,7 @@ export default function brain(p) {
         g.restore();
       }
     }
+    touched(at);
     if (on(2) && chosen < 0) {
       // the light goes along the horizon, or to where the hand is
       const i = hand === null ? Math.round(memo.sweep * (N - 1)) : hand;
@@ -688,18 +734,83 @@ export default function brain(p) {
     }
   }
 
+  // What lights up from note n, step by step: what it is linked to and, on the sail, where every note is tied to
+  // its neighbours, what those are tied to as well.
+  function spread(n, sail) {
+    if (!sail) return [links[n].flatMap((j) => [n, j])];
+    const seen = new Set([n]);
+    const steps = [];
+    let edge = [n];
+    for (let k = 0; k < 9; k++) {
+      const list = [];
+      const next = [];
+      for (const i of edge) for (const j of L.cloth.ties[i]) if (!seen.has(j)) { seen.add(j); list.push(i, j); next.push(j); }
+      steps.push(list);
+      edge = next;
+    }
+    return steps;
+  }
+
+  // The note under the hand and everything that lights up with it. The ones it has just left take a moment to go out.
+  function touched(at) {
+    const k = Math.round(at);
+    const here = clamp(1 - Math.abs(at - k) * 5);
+    if (!lit.size || !REACH[k] || !here) return;
+    const fine = L.phone || k === 5;
+    g.strokeStyle = C.light;
+    g.lineWidth = L.phone ? 1.1 : k === 5 ? 1.5 : 1.3;
+    for (const [n, q] of lit) {
+      q.steps ??= spread(n, k === 5);
+      const s = q.steps.length;
+      q.steps.forEach((list, d) => {
+        const e = ease(clamp(q.grown * (1 + (s - 1) * 0.6) - d * 0.6));
+        if (!e) return;
+        g.globalAlpha = q.left * here * (1 - d / s) ** 0.9;
+        g.beginPath();
+        for (let i = 0; i < list.length; i += 2) {
+          const x = cur[2 * list[i]];
+          const y = cur[2 * list[i] + 1];
+          g.moveTo(x, y);
+          g.lineTo(lerp(x, cur[2 * list[i + 1]], e), lerp(y, cur[2 * list[i + 1] + 1], e));
+        }
+        g.stroke();
+        const swell = span(e, 0.6, 1);
+        if (!swell) return;
+        g.fillStyle = '#fff';
+        g.beginPath();
+        for (let i = 1; i < list.length; i += 2) { const j = list[i]; const r = rcur[j] + (s > 1 ? 0.9 : 1.6) * swell; g.moveTo(cur[2 * j] + r, cur[2 * j + 1]); g.arc(cur[2 * j], cur[2 * j + 1], r, 0, 7); }
+        g.fill();
+      });
+      g.globalAlpha = q.left * here;
+      disc(cur[2 * n], cur[2 * n + 1], rcur[n] + (fine ? 2.8 : 4), C.light);
+    }
+    g.globalAlpha = 1;
+  }
+
   function say(text) { if (dom.now && dom.now.textContent !== text) dom.now.textContent = text; }
   function words() {
     if (Math.abs(memo.p - 2) > 0.4) return;
     const a = area();
     if (a >= 0) say(`${AREAS[a]}: ${notes.n[a]} notes and ${touch[a].toLocaleString('en-US')} links.`);
-    else if (hand !== null) say(`A note in ${AREAS[notes.area[hand]]}, with ${links[hand].length} link${links[hand].length === 1 ? '' : 's'}.`);
     else say(`${matchMedia('(hover: hover)').matches ? 'Point at' : 'Touch'} the line, or choose an area.`);
   }
 
   // The hand on the horizon. Among the notes under the finger, the best connected one.
   const o = { passive: true, signal };
-  const over = (x, y) => {
+  const over = (x, y, touch = 0) => {
+    const at = Math.round(memo.p);
+    if (REACH[at] && Math.abs(memo.p - at) < 0.03) { // a net: the nearest note, if there is one near enough
+      let found = -1;
+      let near = (REACH[at] + touch) ** 2;
+      for (let i = 0; i < N; i++) { const d = (cur[2 * i] - x) ** 2 + (cur[2 * i + 1] - y) ** 2; if (d < near) { near = d; found = i; } }
+      if (found < 0) rest = Math.min(rest, calm.matches ? 0 : 0.45);
+      else rest = touch ? 2.6 : 6;
+      if (found === note || (found < 0 && !calm.matches)) return;
+      note = found;
+      if (note >= 0 && !lit.has(note)) lit.set(note, { grown: 0, left: 0 });
+      if (calm.matches) p.run('frame', 0, 0);
+      return;
+    }
     if (Math.abs(memo.p - 2) > 0.3 || y < L.H * 0.3 || y > L.line.y + 24 || x < L.line.x0 - 6 || x > L.line.x1 + 6) { if (handLeft <= 0) hand = null; return; }
     let best = 0;
     for (let i = 1; i < N; i++) if (Math.abs(L.pos[2][2 * i] - x) < Math.abs(L.pos[2][2 * best] - x)) best = i;
@@ -711,8 +822,8 @@ export default function brain(p) {
     if (calm.matches) p.run('frame', 0, 0);
   };
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { handLeft = 0; over(e.clientX, e.clientY); } }, o);
-  document.documentElement.addEventListener('pointerleave', () => { hand = null; }, o);
-  for (const kind of ['touchstart', 'touchmove']) addEventListener(kind, (e) => { handLeft = 3.5; over(e.touches[0].clientX, e.touches[0].clientY); }, o);
+  document.documentElement.addEventListener('pointerleave', () => { hand = null; rest = Math.min(rest, 0.3); }, o);
+  for (const kind of ['touchstart', 'touchmove']) addEventListener(kind, (e) => { handLeft = 3.5; over(e.touches[0].clientX, e.touches[0].clientY, 12); }, o);
   dom.areas.forEach((el) => el.addEventListener('click', () => { hand = null; handLeft = 0; if (calm.matches) p.run('frame', 0, 0); }, { signal }));
   // another job, or something goes wrong: the steps may have moved
   box.addEventListener('steps', () => { if (L) { L.flow = layout(b.w, b.h, dom).flow; if (calm.matches) p.run('frame', 0, 0); } }, { signal });
@@ -733,7 +844,15 @@ export default function brain(p) {
         memo.p += clamp((to - memo.p) * (1 - Math.exp(-dt * 5)), -most, most);
         if (Math.abs(to - memo.p) < 0.0008) memo.p = to;
       }
-      memo.angle = (memo.angle + dt * 0.36) % (TAU * 60);
+      if (note >= 0 && !calm.matches && ((rest -= dt) <= 0 || Math.abs(memo.p - Math.round(memo.p)) > 0.1)) note = -1;
+      for (const [n, k] of lit) {
+        if (calm.matches) { k.grown = k.left = 1; if (n !== note) lit.delete(n); continue; }
+        k.grown = Math.min(1, k.grown + dt * (k.steps?.length > 1 ? 1.05 : 4));
+        k.left = n === note ? Math.min(1, k.left + dt * 10) : k.left - dt * 1.7;
+        if (k.left <= 0) lit.delete(n);
+      }
+      open = lerp(open, note < 0 ? 1 : 0, calm.matches ? 1 : 1 - Math.exp(-dt * 8));
+      memo.angle = (memo.angle + dt * 0.36 * open) % (TAU * 60);
       if (handLeft > 0 && (handLeft -= dt) <= 0) hand = null;
       if (Math.abs(memo.p - 2) < 0.2) memo.sweep = (memo.sweep + dt / 26) % 1;
       if (memo.p === 4) memo.flow = (memo.flow + dt / 46) % 1; // it only runs while you look at it

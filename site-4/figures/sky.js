@@ -1,6 +1,7 @@
 // Vela, where it really stands over the southern horizon when it is highest.
 
 import { board, calm, clamp, tone } from '../stage.js';
+import { DEFAULT, growth, owed } from '../loan.js';
 
 export const ready = document.fonts ? document.fonts.load('500 20px "Alegreya Sans"').catch(() => {}) : null;
 
@@ -15,6 +16,8 @@ const OUT = ['regor', 'suhail', 'psi', 'q', 'p', 'mu', 'phi', 'markeb', 'alsephi
 const NAMES = [['suhail', 'Suhail', 0, -1.05], ['alsephina', 'Alsephina', 0, 0.95], ['markeb', 'Markeb', 1, 0.95]];
 const MID = 9.42;
 const RAD = Math.PI / 180;
+const UNDER = 60; // a latitude from which none of it can be seen
+const G = growth(DEFAULT.rate, DEFAULT.years);
 
 function place([ra, dec], lat) {
   const H = (MID - ra) * 15 * RAD;
@@ -34,23 +37,27 @@ export default function sky(p) {
   const fill = tone('--sail-night');
   const edge = tone('--line-night');
   let t = 0;
-  // It starts over Madrid and then travels south by itself, once, unless somebody has chosen a place before.
-  // Without movement, it is there from the start.
-  memo.gone ||= goal() < 40;
-  let hold = 0.8;
-  const south = () => { memo.gone = true; buttons.find((x) => x.dataset.lat === '25.76')?.click(); };
-  if (!memo.gone && calm.matches) south();
-  memo.lat ??= goal();
-  for (const x of buttons) x.addEventListener('click', () => { memo.gone = true; if (calm.matches) p.run('frame', 0, 0); }, { signal: p.signal });
+  // It is under the horizon until you get here, and then it rises. Without movement, it is there from the start.
+  memo.lat ??= calm.matches ? goal() : UNDER;
+  // Two of the places see almost the same sky: it sets a little and comes back, so that you notice you have moved.
+  let dip = 0;
+  let from = goal();
+  for (const x of buttons) x.addEventListener('click', () => {
+    if (calm.matches) p.run('frame', 0, 0);
+    else if (from !== goal() && Math.abs(from - goal()) < 3) dip = 1;
+    from = goal();
+  }, { signal: p.signal });
   return {
     resize: b.fit,
     frame(dt) {
       const { w, h } = b;
       t += dt;
-      if (!memo.gone && p.box.getBoundingClientRect().bottom < window.innerHeight * 1.02 && (hold -= dt) <= 0) south();
-      memo.lat += (goal() - memo.lat) * (calm.matches || !dt ? 1 : 1 - Math.exp(-dt * 2.2));
+      memo.up ||= calm.matches || p.box.getBoundingClientRect().bottom < window.innerHeight * 1.2;
+      if (memo.up) memo.lat += (goal() - memo.lat) * (calm.matches ? 1 : 1 - Math.exp(-dt * 1.9));
       const k = Math.min(w / 29.5, (h - 22) / 25);
-      const at = (s) => { const [x, y] = place(s, memo.lat); return [w / 2 + x * k, h - y * k]; };
+      dip = Math.max(0, dip - dt * 0.9);
+      const lat = memo.lat + 8 * Math.sin(Math.PI * dip) ** 2;
+      const at = (s) => { const [x, y] = place(s, lat); return [w / 2 + x * k, h - y * k]; };
       g.clearRect(0, 0, w, h);
       g.beginPath();
       OUT.map((n) => at(S[n])).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
@@ -75,6 +82,14 @@ export default function sky(p) {
         g.textAlign = right ? 'right' : 'left';
         g.fillText(text, x + (right ? -fs * 0.6 : fs * 0.6), y + fs * side + (side < 0 ? fs * 0.3 : 0));
       }
+      // a sail on the horizon, far away: the same one as on the first screen
+      const sh = clamp(k * 1.7, 16, 30);
+      const x0 = ((w * 0.1 + t * 3.2) % (w + sh * 2)) - sh;
+      g.beginPath();
+      g.moveTo(x0, h - 3);
+      for (let i = 0; i <= 14; i++) g.lineTo(x0 + (i / 14) * sh * 0.78, h - 3 - sh * owed(i / 14, G));
+      g.closePath();
+      g.fill();
     },
   };
 }
