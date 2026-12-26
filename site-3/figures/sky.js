@@ -1,0 +1,80 @@
+// Vela, where it really stands over the southern horizon when it is highest.
+
+import { board, calm, clamp, tone } from '../stage.js';
+
+export const ready = document.fonts ? document.fonts.load('500 20px "Alegreya Sans"').catch(() => {}) : null;
+
+// right ascension (hours), declination (degrees), brightness
+const S = {
+  regor: [8.158, -47.34, 1.8], suhail: [9.133, -43.43, 2.21], psi: [9.512, -40.47, 3.6], q: [10.246, -42.12, 3.85],
+  p: [10.622, -48.23, 3.84], mu: [10.779, -49.42, 2.69], phi: [9.948, -54.57, 3.54], markeb: [9.369, -55.01, 2.48],
+  alsephina: [8.745, -54.71, 1.96], omicron: [8.671, -52.92, 3.6], n: [9.52, -57.03, 3.13], c: [9.069, -47.1, 3.75],
+  b: [8.677, -46.65, 3.8], a: [8.767, -46.04, 3.9], e: [8.627, -42.99, 4.1], d: [8.74, -42.65, 4.05], m: [9.614, -49.36, 4.35],
+};
+const OUT = ['regor', 'suhail', 'psi', 'q', 'p', 'mu', 'phi', 'markeb', 'alsephina', 'omicron'];
+const NAMES = [['suhail', 'Suhail', 0, -1.05], ['alsephina', 'Alsephina', 0, 0.95], ['markeb', 'Markeb', 1, 0.95]];
+const MID = 9.42;
+const RAD = Math.PI / 180;
+
+function place([ra, dec], lat) {
+  const H = (MID - ra) * 15 * RAD;
+  const D = dec * RAD;
+  const P = lat * RAD;
+  const alt = Math.asin(Math.sin(P) * Math.sin(D) + Math.cos(P) * Math.cos(D) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(P) - Math.tan(D) * Math.cos(P));
+  return [(az * Math.cos(alt)) / RAD, alt / RAD];
+}
+
+export default function sky(p) {
+  const { memo } = p;
+  const buttons = [...document.querySelectorAll('[data-lat]')];
+  const goal = () => +(buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.lat ?? 25.76);
+  const b = board(p);
+  const { g } = b;
+  const fill = tone('--sail-night');
+  const edge = tone('--line-night');
+  let t = 0;
+  // It starts over Madrid and then travels south by itself, once, unless somebody has chosen a place before.
+  // Without movement, it is there from the start.
+  memo.gone ||= goal() < 40;
+  let hold = 0.8;
+  const south = () => { memo.gone = true; buttons.find((x) => x.dataset.lat === '25.76')?.click(); };
+  if (!memo.gone && calm.matches) south();
+  memo.lat ??= goal();
+  for (const x of buttons) x.addEventListener('click', () => { memo.gone = true; if (calm.matches) p.run('frame', 0, 0); }, { signal: p.signal });
+  return {
+    resize: b.fit,
+    frame(dt) {
+      const { w, h } = b;
+      t += dt;
+      if (!memo.gone && p.box.getBoundingClientRect().bottom < window.innerHeight * 1.02 && (hold -= dt) <= 0) south();
+      memo.lat += (goal() - memo.lat) * (calm.matches || !dt ? 1 : 1 - Math.exp(-dt * 2.2));
+      const k = Math.min(w / 29.5, (h - 22) / 25);
+      const at = (s) => { const [x, y] = place(s, memo.lat); return [w / 2 + x * k, h - y * k]; };
+      g.clearRect(0, 0, w, h);
+      g.beginPath();
+      OUT.map((n) => at(S[n])).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.closePath();
+      g.fillStyle = fill;
+      g.fill();
+      g.strokeStyle = edge;
+      g.lineWidth = 1.2;
+      g.stroke();
+      g.fillStyle = '#fff';
+      Object.values(S).forEach((s, i) => {
+        const [x, y] = at(s);
+        const r = (0.9 + (4.7 - s[2]) * 1.35) * Math.min(1.7, k / 12) * (1 + 0.08 * Math.sin(t * (1.7 + (i % 5) * 0.4) + i));
+        g.beginPath();
+        g.arc(x, y, r, 0, 7);
+        g.fill();
+      });
+      const fs = clamp(k * 1.25, 16, 24);
+      g.font = `500 ${fs}px "Alegreya Sans", sans-serif`;
+      for (const [n, text, right, side] of NAMES) {
+        const [x, y] = at(S[n]);
+        g.textAlign = right ? 'right' : 'left';
+        g.fillText(text, x + (right ? -fs * 0.6 : fs * 0.6), y + fs * side + (side < 0 ? fs * 0.3 : 0));
+      }
+    },
+  };
+}
