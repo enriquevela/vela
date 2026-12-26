@@ -249,7 +249,7 @@ function words() {
   out('e', `€${num(state.e)}M`);
   out('m', `${num(state.m, 1)}x`);
   out('years', `${state.years}`);
-  out('next', d.can ? `The dashed candle belongs to whoever buys from you. With the same debt, 4.4 times EBITDA, it needs profit to grow ${minus(pct(d.then(state.m)))} a year for five years to double its money. If it has to sell at ${MEDIAN}x, the median, it needs ${pct(d.then(MEDIAN))}.` : '');
+  out('next', d.can ? `The dashed candle is your buyer’s. To double its money in five years with the same debt, it needs profit to grow ${minus(pct(d.then(state.m)))} a year, or ${pct(d.then(MEDIAN))} if it sells at ${MEDIAN}x, the median.` : '');
   for (const k of ['e', 'm', 'years']) $(`[data-in="${k}"]`).value = state[k];
   $('[data-in="e"]').setAttribute('aria-valuetext', `€${num(state.e)} million`);
   $('[data-in="m"]').setAttribute('aria-valuetext', `${num(state.m, 1)} times`);

@@ -14,10 +14,10 @@ const paged = () => innerHeight >= 520; // the same limit as in the style sheet
 const JOBS = {
   question: {
     steps: [
-      ['Me', 'I ask something no single note can answer, in plain words.'],
-      ['AI', 'Follows the links across lectures, bank research, books and past projects.'],
-      ['AI', 'Compares what they say and shows me where they disagree.'],
-      ['Me', 'I get one answer, with every source one click away.'],
+      ['Me', 'I ask something no single note can answer.'],
+      ['AI', 'Follows the links across lectures, research, books and projects.'],
+      ['AI', 'Shows me where they disagree.'],
+      ['Me', 'One answer, with every source a click away.'],
     ],
     end: 'Everything I have read, thinking together.',
     bad: [1, 'Finds nothing on half of the question.', 'It says so, and tells me what to read next.'],
@@ -25,9 +25,9 @@ const JOBS = {
   },
   firm: {
     steps: [
-      ['AI', 'Several agents read at once: the strategy, the deals, the numbers and the news.'],
-      ['AI', 'One of them writes the dossier, with a source next to every fact.'],
-      ['Code', 'Joins it to the map: the sector, similar cases, what I already knew.'],
+      ['AI', 'Several agents read at once: strategy, deals, numbers and news.'],
+      ['AI', 'One writes the dossier, with a source next to every fact.'],
+      ['Code', 'Joins it to what I already knew.'],
       ['Me', 'I walk into the meeting with the right question.'],
     ],
     end: 'From zero to a real conversation, overnight.',
@@ -35,32 +35,32 @@ const JOBS = {
   },
   markets: {
     steps: [
-      ['Code', 'Collects prices, rates and the calendar, and checks that all of it is fresh.'],
-      ['Code', 'Measures risk, tests the ideas on years of history and runs thousands of scenarios.'],
-      ['AI', 'An optimist and a risk officer argue over those numbers, and only those.'],
+      ['Code', 'Collects prices and rates, and checks that they are fresh.'],
+      ['Code', 'Measures the risk and runs thousands of scenarios.'],
+      ['AI', 'An optimist and a risk officer argue over those numbers.'],
       ['Me', 'I read the report on Sunday night. The decisions are mine.'],
     ],
     end: 'A small research desk that works on Sundays.',
-    bad: [0, 'The connection drops and half the prices are missing.', 'The data is incomplete. No report goes out until it is.'],
+    bad: [0, 'Half the prices are missing.', 'Incomplete data. No report goes out.'],
   },
   lecture: {
     steps: [
-      ['Code', 'Turns every recording into text, with the minute of each sentence.'],
-      ['AI', 'Writes the notes and links each idea to the rest of the course.'],
-      ['Code', 'Looks up every quote in the transcript, one by one.'],
-      ['AI', 'Turns it all into exam decks, study guides and audio lessons.'],
+      ['Code', 'Turns every recording into text, minute by minute.'],
+      ['AI', 'Writes the notes and links them to the rest of the course.'],
+      ['Code', 'Looks up every quote in the transcript.'],
+      ['AI', 'Makes exam decks, study guides and audio lessons.'],
     ],
     end: 'A whole course I can question the night before.',
     bad: [1, 'Adds a line that sounds right, but nobody said it.', 'The quote is not in the transcript. The note goes back.'],
   },
   night: {
     steps: [
-      ['Code', 'Saves a copy of the whole library before anyone starts.'],
-      ['AI', 'Several agents work at the same time, each in its own area.'],
+      ['Code', 'Saves a copy of the library before anyone starts.'],
+      ['AI', 'Several agents work at once, each in its own area.'],
       ['Code', 'Compares before and after, and audits every change.'],
-      ['AI', 'Turns what the audit finds into a rule for the whole team.'],
+      ['AI', 'Turns what it finds into a rule for the whole team.'],
     ],
-    end: 'I wake up to the work done, and a team that learned something.',
+    end: 'I wake up to the work done.',
     bad: [1, 'One of them edits a file that is not its own.', 'The audit sees it, and the file goes back as it was.'],
   },
 };

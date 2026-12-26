@@ -190,17 +190,17 @@ function words() {
   out('owed', m(debt(t)));
   out('discount', paid ? 'none' : `${num(discount(t), discount(t) % 1 ? 1 : 0)}%`);
   out('waiting', paid
-    ? 'After five years without a listing the note falls due: the $1B back plus 10% a year, in cash that Spotify would have had to find.'
+    ? 'Without a listing the note falls due: the $1B plus 10% a year, in cash.'
     : t + 6 >= END
-      ? 'The note falls due in April 2021. From here the choice is to list or to find the cash.'
+      ? 'The note falls due in April 2021: list, or find the cash.'
       : t < 12
-        ? 'Inside the first year the discount stays at 20%, and only the interest runs.'
+        ? 'In the first year the discount stays at 20%: only the interest runs.'
         : `Six more months would hand the lenders another ${m(worth(t + 6) - w)}.`);
   const flat = FLAT * v;
   out('v', `$${num(v / 1000, 1)}B`);
   out('versus', paid
-    ? 'Paid in cash, the lenders own nothing of the company. Move the date back to see them turn into shareholders.'
-    : `The lenders collect ${m(w)} of shares whatever the price: a lower one only means they get more of them. Shares sold in 2016 at $8.5B would be worth ${m(flat)} here, so the note ${flat > w ? `saved the other shareholders ${m(flat - w)}` : `cost the other shareholders ${m(w - flat)} more`}. The two are level at $${num(w / FLAT / 1000, 1)}B.`);
+    ? 'Paid in cash, the lenders own nothing of the company.'
+    : `The lenders collect ${m(w)} whatever the price: a lower one only means more shares. Had Spotify sold $1B of shares in 2016 instead, they would be worth ${m(flat)} here: the note ${flat > w ? `saved the other shareholders ${m(flat - w)}` : `cost the other shareholders ${m(w - flat)} more`}.`);
   const when = $('[data-in="t"]');
   when.value = t;
   when.setAttribute('aria-valuetext', `${date(t)}, month ${t}`);
