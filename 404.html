@@ -7,6 +7,11 @@
 <title>Page not found, Enrique Vela</title>
 <link rel="stylesheet" href="/vela/site-6/site.css">
 <style>html, body { background: var(--sea); }  body { color: #fff; padding: 12vh var(--pad); } h1 { font-size: 3rem; } p { margin-top: 1em; } ::selection { background: rgba(255, 255, 255, .99); color: var(--sea); }</style>
+<script>
+/* old addresses, and addresses typed with capital letters */
+var p = location.pathname.replace(/^\/(vela\/)?|\/+$/g, ''), old = { cv: 'experience', projects: 'projects', contact: 'contact', cases: 'projects' }[p.toLowerCase()];
+if (old) location.replace('/vela/#' + old); else if (p !== p.toLowerCase()) location.replace('/vela/' + p.toLowerCase() + '/');
+</script>
 </head>
 <body>
 <h1>Nothing here</h1>
